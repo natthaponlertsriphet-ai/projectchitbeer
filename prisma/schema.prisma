@@ -1,0 +1,159 @@
+// =============================================================================
+// WORKTIME — Prisma Schema Definition (MongoDB NoSQL Database)
+// Attendance Management & Corporate Wi-Fi Security Verification
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// 1. Departments Collection
+// -----------------------------------------------------------------------------
+model Department {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  deptCode    String   @unique @map("dept_code")
+  nameTh      String   @map("name_th")
+  nameEn      String   @map("name_en")
+  description String?
+  status      String   @default("active") // "active" | "inactive"
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  employees Employee[]
+
+  @@map("departments")
+}
+
+// -----------------------------------------------------------------------------
+// 2. Employees Collection
+// -----------------------------------------------------------------------------
+model Employee {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  empCode      String    @unique @map("emp_code")
+  firstNameTh  String    @map("first_name_th")
+  lastNameTh   String    @map("last_name_th")
+  firstNameEn  String    @map("first_name_en")
+  lastNameEn   String    @map("last_name_en")
+  departmentId String    @map("department_id") @db.ObjectId
+  position     String
+  email        String    @unique
+  phone        String?
+  avatarUrl    String?   @map("avatar_url")
+  status       String    @default("active") // "active" | "inactive" | "resigned"
+  joinDate     DateTime  @map("join_date")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  department     Department      @relation(fields: [departmentId], references: [id])
+  user           User?
+  attendances    Attendance[]
+  attendanceLogs AttendanceLog[]
+
+  @@map("employees")
+}
+
+// -----------------------------------------------------------------------------
+// 3. Authorized Corporate Wi-Fi Networks Collection
+// -----------------------------------------------------------------------------
+model WifiNetwork {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  ssid      String
+  bssidMac  String?  @map("bssid_mac")
+  ipSubnet  String   @map("ip_subnet")
+  gatewayIp String?  @map("gateway_ip")
+  location  String
+  isActive  Boolean  @default(true) @map("is_active")
+  isPrimary Boolean  @default(false) @map("is_primary")
+  lockedIp  String?  @map("locked_ip")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  attendances    Attendance[]
+  attendanceLogs AttendanceLog[]
+
+  @@map("wifi_networks")
+}
+
+// -----------------------------------------------------------------------------
+// 4. Users Collection (Authentication & RBAC)
+// -----------------------------------------------------------------------------
+model User {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  username     String    @unique
+  passwordHash String    @map("password_hash")
+  employeeId   String    @unique @map("employee_id") @db.ObjectId
+  role         String    @default("employee") // "admin" | "employee" | "hr_manager"
+  status       String    @default("active")
+  lastLoginAt  DateTime? @map("last_login_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  employee Employee @relation(fields: [employeeId], references: [id])
+
+  @@map("users")
+}
+
+// -----------------------------------------------------------------------------
+// 5. Attendance Collection (Check-in & Check-out Records)
+// -----------------------------------------------------------------------------
+model Attendance {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId     String    @map("employee_id") @db.ObjectId
+  date           String    // "YYYY-MM-DD"
+  checkInTime    String?   @map("check_in_time") // "HH:mm:ss"
+  checkOutTime   String?   @map("check_out_time")
+  lateMinutes    Int       @default(0) @map("late_minutes")
+  workHours      Float     @default(0.0) @map("work_hours")
+  status         String    @default("normal") // "normal" | "late" | "absent" | "leave"
+  verifiedIp     String    @map("verified_ip")
+  verifiedWifiId String?   @map("verified_wifi_id") @db.ObjectId
+  notes          String?
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  employee     Employee     @relation(fields: [employeeId], references: [id])
+  verifiedWifi WifiNetwork? @relation(fields: [verifiedWifiId], references: [id])
+
+  @@unique([employeeId, date])
+  @@map("attendance")
+}
+
+// -----------------------------------------------------------------------------
+// 6. Attendance Logs Collection (Security Audit Trail)
+// -----------------------------------------------------------------------------
+model AttendanceLog {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  employeeId    String   @map("employee_id") @db.ObjectId
+  action        String   @map("action") // "check_in" | "check_out" | "rejected_attempt"
+  status        String   @map("status") // "success" | "rejected_wifi" | "rejected_time"
+  ipAddress     String   @map("ip_address")
+  wifiSsid      String?  @map("wifi_ssid")
+  wifiNetworkId String?  @map("wifi_network_id") @db.ObjectId
+  deviceAgent   String?  @map("device_agent")
+  notes         String?
+  timestamp     DateTime @default(now())
+
+  employee    Employee     @relation(fields: [employeeId], references: [id])
+  wifiNetwork WifiNetwork? @relation(fields: [wifiNetworkId], references: [id])
+
+  @@map("attendance_logs")
+}
+
+// -----------------------------------------------------------------------------
+// 7. Working Settings Collection (Shift Rules & Policies)
+// -----------------------------------------------------------------------------
+model WorkingSetting {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  settingKey   String   @unique @map("setting_key")
+  settingValue String   @map("setting_value")
+  description  String?
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("working_settings")
+}

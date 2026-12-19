@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CHITHOLE — ระบบบริหารจัดการเวลาเข้า–ออกงานของพนักงาน</title>
+  <meta name="description" content="ระบบบริหารจัดการเวลาเข้า–ออกงานของพนักงานผ่านเครือข่าย Wi-Fi บริษัท (Worktime Employee Attendance Management)">
+  <meta name="site-kind" content="software">
+  <meta name="page-type" content="software">
+  <meta name="theme-color" content="#1E232A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CHITHOLE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="apple-touch-icon" href="assets/chithole-icon.png">
+  <link rel="apple-touch-startup-image" href="assets/chithole-splash-logo.webp">
+  <link rel="preload" as="image" type="image/webp" href="assets/chithole-splash-logo.webp">
+  <link rel="icon" type="image/png" href="assets/chithole-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var savedTheme = localStorage.getItem('worktime_theme') || localStorage.getItem('worktime-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var resolvedTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+        root.setAttribute('data-theme', resolvedTheme);
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          themeMeta.setAttribute('content', resolvedTheme === 'dark' ? '#090C10' : '#F8F9FA');
+        }
+
+        if (window.location.protocol.indexOf('http') === 0) {
+          var sessionOk = false;
+          var role = '';
+          var raw = localStorage.getItem('worktime_auth_session');
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.token === 'string' && parsed.token.trim() && parsed.user && parsed.user.role) {
+              sessionOk = true;
+              role = parsed.user.role === 'admin' ? 'admin' : 'employee';
+            }
+          }
+          if (!sessionOk) {
+            root.classList.add('pre-auth-locked');
+          } else {
+            root.setAttribute('data-auth-role', role);
+            root.classList.add('auth-hydrating');
+          }
+        }
+      } catch (e) {
+        if (window.location.protocol.indexOf('http') === 0) {
+          document.documentElement.classList.add('pre-auth-locked');
+        }
+      }
+    })();
+  </script>
+  <style>
+    html, body {
+      background-color: #F8F9FA;
+    }
+    html[data-theme="dark"], html[data-theme="dark"] body {
+      background-color: #090C10;
+    }
+    html.pre-auth-locked .top-header,
+    html.pre-auth-locked .sidebar,
+    html.pre-auth-locked .app-wrapper > *:not(.main-viewport),
+    html.pre-auth-locked .view-container:not(#view-login) {
+      display: none !important;
+    }
+    html.pre-auth-locked .main-viewport {
+      margin: 0 !important;
+      padding: 24px 16px !important;
+      min-height: 100vh;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+    }
+    html.pre-auth-locked #view-login {
+      display: block !important;
+      width: 100%;
+      max-width: 440px;
+      animation: none !important;
+    }
+    html[data-auth-role="employee"] .admin-only-nav,
+    html[data-auth-role="employee"] #view-admin-dashboard {
+      display: none !important;
+    }
+    html[data-auth-role="admin"] .employee-only-nav {
+      display: none !important;
+    }
+    html.auth-hydrating .view-container {
+      display: none !important;
+    }
+    html.auth-hydrating[data-auth-role="employee"] .user-meta-info {
+      visibility: hidden;
+    }
+
+    /* Branded Native-Feel Splash Screen (Shopee / Lazada style — 0ms Frame-1 paint) */
+    #app-splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+      background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.14) 0%, rgba(248, 249, 250, 0) 58%), #F8F9FA;
+      color: #1E232A;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+    html[data-theme="dark"] #app-splash-screen {
+      background: radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.16) 0%, rgba(9, 12, 16, 0) 58%), #090C10;
+      color: #F1F5F9;
+    }
+    #app-splash-screen.splash-hide {
+      opacity: 0;
+      transform: scale(1.045);
+      pointer-events: none;
+    }
+    .splash-center-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: splashSpringIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .splash-emblem-wrap {
+      width: 164px;
+      height: 164px;
+      border-radius: 50%;
+      padding: 4px;
+      background: linear-gradient(145deg, #FDE047 0%, #FBBF24 45%, #D97706 100%);
+      box-shadow: 0 18px 48px rgba(251, 191, 36, 0.28), 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .splash-emblem-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #111318;
+    }
+    @keyframes splashSpringIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+  <link rel="stylesheet" href="css/worktime.css?v=62" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.href=this.href.split('&')[0]+'&_r='+Date.now();}">
+</head>
+<body>
+  <!-- Branded Splash Screen (iOS / Web App Launch) -->
+  <div id="app-splash-screen" role="presentation" aria-hidden="true">
+    <div class="splash-center-stage">
+      <div class="splash-emblem-wrap">
+        <img src="assets/chithole-splash-logo.webp" alt="CHITHOLE" class="splash-emblem-img" width="156" height="156" loading="eager" decoding="sync" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var isQuickNetReset = /[?&]_net=/.test(window.location.search || '');
+      if (isQuickNetReset) {
+        var fastEl = document.getElementById('app-splash-screen');
+        if (fastEl && fastEl.parentNode) fastEl.parentNode.removeChild(fastEl);
+        try {
+          var cleanUrl = window.location.pathname + (window.location.hash || '');
+          window.history.replaceState(null, '', cleanUrl);
+        } catch (_) {}
+        return;
+      }
+      var splashStart = Date.now();
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        var el = document.getElementById('app-splash-screen');
+        if (!el) return;
+        requestAnimationFrame(function () {
+          el.classList.add('splash-hide');
+          setTimeout(function () {
+            if (el && el.parentNode) el.parentNode.removeChild(el);
+          }, 480);
+        });
+      }
+      function scheduleDismiss() {
+        var elapsed = Date.now() - splashStart;
+        var wait = Math.max(0, 3000 - elapsed);
+        setTimeout(dismissSplash, wait);
+      }
+      if (document.readyState === 'complete') {
+        scheduleDismiss();
+      } else {
+        window.addEventListener('load', scheduleDismiss, { once: true });
+      }
+      setTimeout(dismissSplash, 4000);
+    })();
+  </script>
+
+  <div class="app-wrapper">
+
+    <!-- Global Top Header Bar -->
+    <header class="top-header" role="banner">
+      <div class="brand-section">
+        <button id="btn-mobile-menu" class="mobile-menu-btn" aria-label="เปิดเมนูนำทาง" title="เปิดเมนูนำทาง">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+        <div class="brand-logo">
+          <img src="assets/chitholding-logo.svg" alt="Chit Holding" class="brand-logo-img logo-light">
+          <img src="assets/chitholding-logo-white.svg" alt="Chit Holding" class="brand-logo-img logo-dark">
+        </div>
+      </div>
+
+      <!-- Center Live Information: Server Clock & Wi-Fi Status Pill -->
+      <div class="header-center-info">
+        <div class="server-clock-badge" title="เวลามาตรฐาน Server (Bangkok GMT+7)">
+          <span class="clock-live-dot"></span>
+          <span>เวลาเซิร์ฟเวอร์:</span>
+          <strong id="header-server-time">--:--:--</strong>
+        </div>
+
+        <div id="header-wifi-pill" class="wifi-status-pill unauthorized">
+          กำลังตรวจจับเครือข่าย...
+        </div>
+
+        <button id="btn-cmd-palette-trigger" class="cmd-palette-trigger" aria-label="เปิดเมนูค้นหาด่วน (Ctrl+K)" title="ค้นหาด่วนหรือพิมพ์คำสั่ง (Ctrl+K)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>ค้นหาด่วน...</span>
+          <span class="kbd-shortcut">Ctrl K</span>
+        </button>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="header-right-actions">
+        <button id="btn-theme-toggle" class="theme-toggle-btn" aria-label="สลับโหมดการแสดงผล (Light / Dark)" title="สลับธีม สว่าง / มืด">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button class="user-profile-btn" onclick="window.WorktimeApp.switchView('view-profile')" aria-label="ดูโปรไฟล์และบัญชีผู้ใช้งาน">
+          <div id="header-user-avatar" class="user-avatar-badge" aria-hidden="true">AD</div>
+          <div class="user-meta-info">
+            <span id="user-profile-name" class="user-meta-name">ผู้ดูแลระบบ</span>
+            <span id="user-profile-role" class="user-meta-role">Administrator</span>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Sidebar Navigation (Strictly separated Admin Portal vs Employee Portal) -->
+    <aside id="sidebar" class="sidebar" role="navigation" aria-label="เมนูหลัก">
+      <div>
+        <!-- ADMIN PORTAL MENU -->
+        <div class="nav-group-title admin-only-nav">ภาพรวมผู้ดูแลระบบ</div>
+        <ul class="nav-list admin-only-nav">
+          <li>
+            <a href="#admin-dashboard" class="nav-link active" data-view="view-admin-dashboard">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                <span>Admin Dashboard</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#attendance-records" class="nav-link" data-view="view-attendance-records">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>ปฏิทินลงเวลารายวัน</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-group-title admin-only-nav">การจัดการองค์กร</div>
+        <ul class="nav-list admin-only-nav">
+          <li>
+            <a href="#employees" class="nav-link" data-view="view-employees">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>จัดการข้อมูลพนักงาน</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#wifi-networks" class="nav-link" data-view="view-wifi-networks">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                <span>จัดการเครือข่าย Wi-Fi</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-group-title admin-only-nav">รายงานและส่งออก</div>
+        <ul class="nav-list admin-only-nav">
+          <li>
+            <a href="#reports" class="nav-link" data-view="view-reports">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span>รายงานสรุปการเข้างาน</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#excel-export" class="nav-link" data-view="view-export-excel">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>ส่งออกรายงาน Excel</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-group-title admin-only-nav">ตั้งค่าระบบและสิทธิ์</div>
+        <ul class="nav-list admin-only-nav">
+          <li>
+            <a href="#working-settings" class="nav-link" data-view="view-working-settings">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                <span>กำหนดเวลาทำงาน & เกณฑ์สาย</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#user-accounts" class="nav-link" data-view="view-user-accounts">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                <span>จัดการบัญชี & สิทธิ์ผู้ใช้</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- EMPLOYEE PORTAL MENU (Clean & Focused — Zero Admin Links) -->
+        <div class="nav-group-title employee-only-nav">เมนูพนักงาน</div>
+        <ul class="nav-list employee-only-nav">
+          <li>
+            <a href="#checkin-checkout" class="nav-link" data-view="view-checkin">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span>ลงเวลาเข้า–ออกงาน</span>
+              </span>
+              <span class="nav-link-badge">LIVE</span>
+            </a>
+          </li>
+          <li>
+            <a href="#employee-dashboard" class="nav-link" data-view="view-employee-dashboard">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>ตารางเวลางาน & สรุปส่วนตัว</span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a href="#attendance-history" class="nav-link" data-view="view-attendance-history">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 8 14"/></svg>
+                <span>ประวัติการลงเวลาส่วนตัว</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- SHARED ACCOUNT LINKS -->
+        <div class="nav-group-title">บัญชีผู้ใช้งาน</div>
+        <ul class="nav-list">
+          <li>
+            <a href="#profile" class="nav-link" data-view="view-profile">
+              <span class="nav-link-content">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <span>โปรไฟล์</span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Bottom Live Wi-Fi Widget in Sidebar -->
+      <div class="wifi-live-widget">
+        <div class="wifi-live-header">
+          <span class="wifi-live-title">Wi-Fi สำนักงาน</span>
+          <span id="sidebar-live-badge" class="badge badge-absent" style="font-size:10px; padding:1px 6px;">CHECKING</span>
+        </div>
+        <div id="sidebar-live-network-status" style="font-size:12px; line-height:1.45;">
+          <div style="font-weight:600; display:flex; align-items:center; gap:6px;">
+            <span class="badge-dot" id="sidebar-live-dot" style="background:var(--status-absent);"></span>
+            <span id="sidebar-live-ssid">กำลังตรวจสอบ...</span>
+          </div>
+          <div style="color:var(--text-muted); font-family:monospace; font-size:11px; margin-top:2px;" id="sidebar-live-ip">IP: 0.0.0.0</div>
+        </div>
+        <button id="btn-sidebar-check-update" class="btn btn-secondary btn-sm" style="width:100%;" onclick="window.WorktimeApp.checkForAppUpdate(true)" title="ตรวจสอบอัพเดทเวอร์ชั่นใหม่ล่าสุด">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>ตรวจสอบอัพเดทเวอร์ชั่นใหม่ล่าสุด</span>
+        </button>
+        <button id="btn-sidebar-logout" class="btn-logout-sidebar" onclick="window.WorktimeApp.logout()" title="ออกจากระบบเพื่อเปลี่ยนบัญชี">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Viewport Area -->
+    <main class="main-viewport" role="main">
+
+      <!-- =====================================================================
+           VIEW 1: ADMIN DASHBOARD (#view-admin-dashboard)
+           ===================================================================== -->
+      <section id="view-admin-dashboard" class="view-container active-view">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>Admin Dashboard</h1>
+          </div>
+          <div class="header-action-group">
+            <button class="btn btn-secondary" onclick="window.WorktimeApp.switchView('view-attendance-records')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span>ดูปฏิทินรายวัน</span>
+            </button>
+            <button class="btn btn-primary" onclick="window.WorktimeApp.exportAttendanceToExcel('daily')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ส่งออก Excel วันนี้</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Balanced KPI Cards -->
+        <div class="stats-grid five-col">
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">พนักงานทั้งหมด</span>
+              <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+            </div>
+            <div id="stat-total-emp" class="stat-value">0</div>
+            <div class="stat-trend">พนักงานในระบบทั้งหมด</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">เข้างานแล้ววันนี้</span>
+              <div class="stat-icon" style="color:var(--status-normal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+            <div id="stat-checked-in" class="stat-value" style="color:var(--status-normal)">0</div>
+            <div class="stat-trend positive">ยืนยันผ่าน Wi-Fi บริษัท</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">มาสายวันนี้</span>
+              <div class="stat-icon" style="color:var(--status-late)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            </div>
+            <div id="stat-late-today" class="stat-value" style="color:var(--status-late)">0</div>
+            <div id="stat-late-threshold-hint" class="stat-trend warning">เกินเกณฑ์อนุโลม 09:15 น.</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">ยังไม่ลงเวลา / ขาด</span>
+              <div class="stat-icon" style="color:var(--status-absent)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+            </div>
+            <div id="stat-absent-today" class="stat-value" style="color:var(--status-absent)">0</div>
+            <div class="stat-trend">ยังไม่พบรายการเข้างาน</div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">พนักงานลา</span>
+              <div class="stat-icon" style="color:var(--status-leave)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+            </div>
+            <div id="stat-leave-today" class="stat-value" style="color:var(--status-leave)">0</div>
+            <div class="stat-trend">ได้รับอนุมัติการลา</div>
+          </div>
+        </div>
+
+        <!-- Trends Chart & Attendance Rate Gauge -->
+        <div class="dashboard-grid-layout">
+          <div class="chart-card-wrapper">
+            <div class="card-header">
+              <h2 class="card-title">แนวโน้มการลงเวลาเข้างาน (Attendance Trends)</h2>
+              <div class="chart-header-tabs">
+                <button class="chart-tab-btn active" data-chart="daily">รายวัน (ชั่วโมง)</button>
+                <button class="chart-tab-btn" data-chart="monthly">รายเดือน</button>
+              </div>
+            </div>
+            <div id="chart-visual-container" class="chart-svg-container"></div>
+          </div>
+
+          <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+            <div class="card-header">
+              <h2 class="card-title">อัตราการเข้างานวันนี้</h2>
+              <span class="badge badge-normal"><span class="badge-dot"></span>LIVE</span>
+            </div>
+            <div class="rate-gauge-wrap">
+              <div style="position:relative; width:164px; height:164px; display:flex; align-items:center; justify-content:center;">
+                <svg class="gauge-svg" viewBox="0 0 160 160">
+                  <circle class="gauge-bg-circle" cx="80" cy="80" r="68"/>
+                  <circle id="gauge-progress-bar" class="gauge-progress-circle" cx="80" cy="80" r="68" stroke-dasharray="427.25" stroke-dashoffset="427.25"/>
+                </svg>
+                <div class="gauge-center-text">
+                  <div id="gauge-rate-text" class="gauge-percentage">0%</div>
+                  <div class="gauge-label">Attendance Rate</div>
+                </div>
+              </div>
+            </div>
+            <div id="dashboard-shift-policy-note" style="background:var(--bg-canvas); padding:10px 12px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); font-size:12px; color:var(--text-muted); text-align:center;">
+              เกณฑ์เริ่มงาน: 09:00 น. | อนุโลมสาย: 15 นาที
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Today's Check-in Stream -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">รายการลงเวลาล่าสุดของวันนี้ (Live Attendance Stream)</h2>
+            <button class="btn btn-outline btn-sm" onclick="window.WorktimeApp.switchView('view-attendance-records')">ดูปฏิทินทั้งหมด &rarr;</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>พนักงาน</th>
+                  <th>เวลาเข้างาน</th>
+                  <th>เวลาออกงาน</th>
+                  <th>ระยะเวลาทำงาน</th>
+                  <th>สถานะ</th>
+                  <th>IP ที่บันทึก</th>
+                </tr>
+              </thead>
+              <tbody id="table-recent-checkins"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 2: EMPLOYEE DASHBOARD & WORK SCHEDULE (#view-employee-dashboard)
+           ===================================================================== -->
+      <section id="view-employee-dashboard" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>ตารางเวลางาน & สรุปส่วนตัว</h1>
+          </div>
+          <button class="btn btn-primary" onclick="window.WorktimeApp.switchView('view-checkin')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>ไปที่หน้าลงเวลา</span>
+          </button>
+        </div>
+
+        <!-- Employee Summary KPIs -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label-row"><span class="stat-title">ข้อมูลพนักงาน</span></div>
+            <div id="emp-dash-name" class="stat-value" style="font-size:19px;">-</div>
+            <div id="emp-dash-role" class="stat-trend">-</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">เข้างานตรงเวลา</span>
+              <div class="stat-icon" style="color:var(--status-normal)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg></div>
+            </div>
+            <div id="emp-dash-ontime-rate" class="stat-value" style="color:var(--status-normal)">100%</div>
+            <div class="stat-trend positive">สัดส่วนการเข้างานตรงเวลา</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">สถิติมาสาย</span>
+              <div class="stat-icon" style="color:var(--status-late)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            </div>
+            <div id="emp-dash-late-count" class="stat-value" style="color:var(--status-late)">0 ครั้ง</div>
+            <div class="stat-trend warning">รวมรายการมาสายทั้งหมด</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row">
+              <span class="stat-title">เวลาทำงานสะสม</span>
+              <div class="stat-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+            </div>
+            <div id="emp-dash-hours" class="stat-value" style="font-size:22px;">0 ชม. 0 นาที</div>
+            <div class="stat-trend">คำนวณตามเวลาเข้า–ออกจริง</div>
+          </div>
+        </div>
+
+        <!-- Weekly Work Schedule & Past Attendance Checker (Mon–Sun) -->
+        <div class="card" style="margin-bottom:20px;">
+          <div class="card-header schedule-card-header">
+            <div>
+              <h2 class="card-title">ตารางเวลางานประจำสัปดาห์ (Work Schedule)</h2>
+              <p id="emp-schedule-meta" style="font-size:12px; color:var(--text-muted); margin-top:2px;">เวลาเข้างาน 09:00 – 18:00 น. • อนุโลมสาย 15 นาที</p>
+            </div>
+            <div class="schedule-week-nav" role="group" aria-label="เลือกสัปดาห์เพื่อตรวจสอบเวลาย้อนหลัง">
+              <button type="button" id="btn-sched-prev-week" class="btn btn-outline btn-sm" aria-label="สัปดาห์ก่อนหน้า">&lsaquo; สัปดาห์ก่อนหน้า</button>
+              <span id="emp-schedule-week-range" class="schedule-week-range">สัปดาห์ปัจจุบัน</span>
+              <button type="button" id="btn-sched-this-week" class="btn btn-outline btn-sm">สัปดาห์นี้</button>
+              <button type="button" id="btn-sched-next-week" class="btn btn-outline btn-sm" aria-label="สัปดาห์ถัดไป">สัปดาห์ถัดไป &rsaquo;</button>
+            </div>
+          </div>
+
+          <div id="emp-weekly-schedule-grid" class="schedule-grid"></div>
+
+          <div id="emp-schedule-summary-bar" class="schedule-summary-bar">
+            <div id="emp-schedule-summary-metrics" class="schedule-summary-metrics">
+              <span>มาทำงาน <strong>0 วัน</strong></span>
+              <span>มาสาย <strong>0 วัน</strong></span>
+              <span>รวมเวลาสัปดาห์นี้ <strong>0 ชม. 0 นาที</strong></span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="window.WorktimeApp.switchView('view-attendance-history')">ดูประวัติปฏิทินทั้งหมด &rarr;</button>
+          </div>
+
+          <div id="emp-schedule-day-detail" class="schedule-day-detail" aria-live="polite"></div>
+        </div>
+
+        <!-- Recent Personal Attendance Table -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ประวัติการลงเวลาล่าสุดของตนเอง</h2>
+            <button class="btn btn-outline btn-sm" onclick="window.WorktimeApp.switchView('view-attendance-history')">ดูปฏิทินประวัติทั้งหมด &rarr;</button>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>เวลาเข้า</th>
+                  <th>เวลาออก</th>
+                  <th>รวมเวลาทำงาน</th>
+                  <th>สถานะ</th>
+                  <th>เครือข่าย Wi-Fi</th>
+                </tr>
+              </thead>
+              <tbody id="table-emp-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 3: CHECK-IN / CHECK-OUT PAGE (#view-checkin)
+           ===================================================================== -->
+      <section id="view-checkin" class="view-container">
+        <div class="page-header-row" style="justify-content:center; text-align:center;">
+          <div class="page-title-wrap">
+            <h1>ลงเวลาเข้า–ออกงาน</h1>
+            <p class="page-subtitle">บันทึกเวลาทำงานผ่านเครือข่าย Wi-Fi บริษัทที่ได้รับอนุญาตเท่านั้น</p>
+          </div>
+        </div>
+
+        <div class="checkin-hero-card">
+          <div id="hero-clock" class="checkin-clock-display">00:00:00</div>
+          <div id="hero-date" class="checkin-date-display">กำลังโหลดวันเวลาเซิร์ฟเวอร์...</div>
+
+          <div id="hero-network-banner" class="checkin-network-banner unauthorized">
+            กำลังตรวจจับเครือข่าย Wi-Fi...
+          </div>
+
+          <div class="checkin-action-btn-wrap">
+            <button id="btn-main-checkin" class="btn-checkin-main" aria-label="ปุ่มบันทึกเวลาเข้าหรือออกงาน">
+              <span id="btn-checkin-round-badge" class="btn-checkin-round-badge">รอบที่ 1</span>
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+              </svg>
+              <span id="btn-checkin-title">ลงเวลาเข้างาน</span>
+              <span id="btn-checkin-subtitle" class="btn-checkin-subtitle">เริ่มบันทึกเวลาเข้างาน</span>
+            </button>
+            <p id="btn-checkin-hint" class="checkin-action-hint">กดเพื่อเริ่มบันทึกเวลาเข้างานรอบที่ 1</p>
+          </div>
+
+          <div class="checkin-status-summary-bar">
+            <div>
+              <div class="summary-col-label">เข้างานครั้งแรก</div>
+              <div id="summary-checkin-time" class="summary-col-value">--:--:--</div>
+            </div>
+            <div>
+              <div class="summary-col-label">ออกงานล่าสุด</div>
+              <div id="summary-checkout-time" class="summary-col-value">--:--:--</div>
+            </div>
+            <div>
+              <div class="summary-col-label">รวมเวลาทำงานวันนี้</div>
+              <div id="summary-work-duration" class="summary-col-value">0 ชม. 0 นาที</div>
+            </div>
+            <div>
+              <div class="summary-col-label">สถานะวันนี้</div>
+              <div id="summary-status-badge" class="summary-col-value">
+                <span class="badge badge-normal">ยังไม่ได้ลงเวลา</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="today-sessions-panel" class="today-sessions-panel" aria-live="polite">
+            <div class="today-sessions-header">
+              <span class="today-sessions-title">รอบการลงเวลาวันนี้</span>
+              <span id="today-sessions-total-pill" class="sessions-total-pill">รวมเวลาทำงานวันนี้ (0 รอบ): 0 ชม. 0 นาที</span>
+            </div>
+            <div id="today-sessions-list" class="today-sessions-list">
+              <div class="sessions-empty-note">ยังไม่มีรายการลงเวลาสำหรับวันนี้</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 4: EMPLOYEE MANAGEMENT (#view-employees)
+           ===================================================================== -->
+      <section id="view-employees" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>จัดการข้อมูลพนักงาน (Employee Management)</h1>
+          </div>
+          <button class="btn btn-primary" onclick="window.WorktimeApp.openAddEmployeeModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>เพิ่มพนักงานใหม่</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="filter-toolbar">
+            <div class="search-input-group">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="input-search-employee" class="search-field" placeholder="ค้นหาด้วยชื่อ สกุล รหัสพนักงาน หรือเบอร์โทร...">
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>รหัส (Login ID)</th>
+                  <th>ชื่อ - สกุล</th>
+                  <th>ตำแหน่ง</th>
+                  <th>อีเมล</th>
+                  <th>เบอร์โทรติดต่อ</th>
+                  <th>สถานะ</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="table-employees-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 6: DAILY ATTENDANCE CALENDAR & RECORDS (#view-attendance-records)
+           ===================================================================== -->
+      <section id="view-attendance-records" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>ปฏิทินและบันทึกการลงเวลารายวัน (Attendance Records)</h1>
+          </div>
+          <div class="header-action-group">
+            <button class="btn btn-secondary btn-sm" onclick="window.WorktimeApp.exportAttendanceToExcel('records')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ส่งออก Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="drp-toolbar-admin" class="drp-toolbar"></div>
+
+        <!-- Daily Attendance Table -->
+        <div class="card">
+          <div id="admin-selected-date-banner" class="selected-date-banner">
+            <span>แสดงข้อมูลทั้งหมด</span>
+          </div>
+
+          <div class="filter-toolbar">
+            <div class="search-input-group">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="input-search-records" class="search-field" placeholder="ค้นหาด้วยรหัสหรือชื่อพนักงาน...">
+            </div>
+            <div style="min-width:180px;">
+              <select id="select-filter-record-status" class="filter-select" aria-label="กรองตามสถานะการลงเวลา">
+                <option value="all">ทุกสถานะ (All)</option>
+                <option value="normal">เข้างานปกติ</option>
+                <option value="late">มาสาย</option>
+                <option value="absent">ขาดงาน</option>
+                <option value="leave">ลางาน</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>รหัส</th>
+                  <th>ชื่อ - สกุล</th>
+                  <th>เวลาเข้า</th>
+                  <th>เวลาออก</th>
+                  <th>ระยะเวลาทำงาน</th>
+                  <th>สถานะ</th>
+                  <th>Wi-Fi / IP</th>
+                </tr>
+              </thead>
+              <tbody id="table-records-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 7: PERSONAL ATTENDANCE HISTORY & CALENDAR (#view-attendance-history)
+           ===================================================================== -->
+      <section id="view-attendance-history" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>ประวัติการลงเวลาส่วนตัว (Attendance History)</h1>
+          </div>
+          <button class="btn btn-secondary" onclick="window.WorktimeApp.exportAttendanceToExcel('personal')">
+            <span>ดาวน์โหลดประวัติของฉัน (.csv)</span>
+          </button>
+        </div>
+
+        <div id="drp-toolbar-emp" class="drp-toolbar"></div>
+
+        <div class="card">
+          <div id="emp-selected-date-banner" class="selected-date-banner">
+            <span>บันทึกเวลาการทำงานย้อนหลังของฉัน</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>วันที่</th>
+                  <th>เวลาเข้างาน</th>
+                  <th>เวลาออกงาน</th>
+                  <th>รวมเวลาทำงาน</th>
+                  <th>สถานะ</th>
+                  <th>เครือข่าย Wi-Fi</th>
+                </tr>
+              </thead>
+              <tbody id="table-emp-full-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 8: ATTENDANCE SUMMARY REPORTS (#view-reports)
+           ===================================================================== -->
+      <section id="view-reports" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>รายงานสรุปการเข้างาน (Attendance Reports)</h1>
+          </div>
+          <div class="header-action-group">
+            <button class="btn btn-primary" onclick="window.WorktimeApp.exportAttendanceToExcel('monthly')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ส่งออกรายงาน Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="drp-toolbar-reports" class="drp-toolbar"></div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label-row"><span class="stat-title">จำนวนวันลงเวลารวม</span></div>
+            <div id="report-kpi-days" class="stat-value">0 วัน</div>
+            <div class="stat-trend">รวมทุกคนในช่วงเวลาที่เลือก</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row"><span class="stat-title">เข้างานตรงเวลา</span></div>
+            <div id="report-kpi-normal" class="stat-value" style="color:var(--status-normal)">0 ครั้ง</div>
+            <div class="stat-trend positive">ภายในเกณฑ์เวลาทำงาน</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row"><span class="stat-title">จำนวนครั้งที่มาสาย</span></div>
+            <div id="report-kpi-late" class="stat-value" style="color:var(--status-late)">0 ครั้ง</div>
+            <div class="stat-trend warning">เกินระยะเวลาอนุโลม</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label-row"><span class="stat-title">เวลาทำงานรวมทั้งหมด</span></div>
+            <div id="report-kpi-worktime" class="stat-value" style="font-size:22px;">0 ชม. 0 นาที</div>
+            <div id="report-kpi-ot-sub" class="stat-trend">คำนวณจากเวลาเข้า–ออกจริง</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">ตารางสรุปเวลาทำงานรายบุคคล (Employee Summary)</h2>
+            <span id="report-month-badge" class="badge badge-normal">เดือนนี้</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>รหัส</th>
+                  <th>ชื่อ - สกุล</th>
+                  <th>วันทำงาน</th>
+                  <th>ตรงเวลา</th>
+                  <th>มาสาย</th>
+                  <th>สายรวม</th>
+                  <th>เวลารวม (ชม. นาที)</th>
+                  <th>ล่วงเวลา (OT)</th>
+                </tr>
+              </thead>
+              <tbody id="table-reports-summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 9: EXCEL EXPORT GENERATOR (#view-export-excel)
+           ===================================================================== -->
+      <section id="view-export-excel" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>ส่งออกรายงาน Excel / CSV</h1>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:860px; margin:0 auto;">
+          <div class="card-header">
+            <h2 class="card-title">กำหนดเงื่อนไขและช่วงวันที่ส่งออกไฟล์</h2>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="export-type-select">ประเภทรายงาน</label>
+            <select id="export-type-select" class="form-control">
+              <option value="all" selected>ข้อมูลการลงเวลาตามช่วงวันที่เลือก (Custom Range)</option>
+              <option value="late">เฉพาะรายการมาสายในช่วงวันที่เลือก (Late Summary)</option>
+            </select>
+          </div>
+
+          <input type="hidden" id="export-date-from">
+          <input type="hidden" id="export-date-to">
+
+          <div id="drp-toolbar-export" class="drp-toolbar" style="margin-top:8px;"></div>
+          <div id="drp-inline-export"></div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:18px;">
+            <span id="export-match-count-note" style="font-size:12.5px; font-weight:600; color:var(--status-normal-text);">พร้อมส่งออกข้อมูลตามช่วงวันที่เลือก</span>
+            <button class="btn btn-primary" onclick="window.WorktimeApp.exportAttendanceToExcel('custom')">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>ดาวน์โหลดไฟล์ Excel (.csv)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 10: WI-FI NETWORK MANAGEMENT (#view-wifi-networks)
+           ===================================================================== -->
+      <section id="view-wifi-networks" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>จัดการเครือข่าย Wi-Fi ที่อนุญาต (Wi-Fi Networks)</h1>
+          </div>
+          <button class="btn btn-primary" onclick="window.WorktimeApp.openModal('modal-add-wifi')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>เพิ่มเครือข่าย Wi-Fi</span>
+          </button>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--status-normal-bg); border:1px solid var(--status-normal-border); border-radius:var(--radius-md); margin-bottom:16px; font-size:13px; color:var(--status-normal-text);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <div>
+            <strong>เครือข่ายหลักที่ได้รับการปกป้อง:</strong> <code>chitholebrewing</code> เป็นจุดลงเวลาหลักของสำนักงาน ไม่สามารถลบได้ (Admin สามารถเพิ่มหรือเปิด/ปิดเครือข่ายสำรองเพิ่มเติมได้)
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header">
+            <h2 class="card-title">รายการเครือข่าย Wi-Fi ที่ได้รับอนุญาต</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ชื่อ Wi-Fi (SSID)</th>
+                  <th>BSSID / MAC</th>
+                  <th>Subnet IP (CIDR)</th>
+                  <th>Gateway IP</th>
+                  <th>ตำแหน่งที่ตั้ง</th>
+                  <th>สถานะ</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="table-wifi-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <h2 class="card-title" style="margin:0;">การตรวจจับเครือข่ายปัจจุบัน</h2>
+              <span class="badge badge-normal">LIVE CHECK</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window.WorktimeApp.refreshLiveNetwork(true)">ตรวจจับสถานะเครือข่ายสด</button>
+          </div>
+          <div id="profile-network-info"></div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 11: WORKING TIME SETTINGS (#view-working-settings)
+           ===================================================================== -->
+      <section id="view-working-settings" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>กำหนดเวลาทำงานและเกณฑ์มาสาย (Working Time Settings)</h1>
+          </div>
+        </div>
+
+        <div class="card" style="max-width:740px; margin:0 auto;">
+          <form id="form-working-settings" novalidate>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setting-shift-start">เวลาเริ่มงานปกติ (Shift Start)</label>
+                <input type="time" id="setting-shift-start" class="form-control" value="09:00">
+                <span class="form-helper">เวลาเริ่มกะงานมาตรฐาน</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setting-shift-end">เวลาเลิกงานปกติ (Shift End)</label>
+                <input type="time" id="setting-shift-end" class="form-control" value="18:00">
+                <span class="form-helper">เวลาสิ้นสุดกะงานมาตรฐาน</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setting-grace-period">ระยะเวลาอนุโลมก่อนนับว่าสาย (Grace Period)</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="number" id="setting-grace-period" class="form-control" value="15" min="0" max="120">
+                  <span style="font-size:13px; color:var(--text-muted); white-space:nowrap;">นาที</span>
+                </div>
+                <span class="form-helper">หาก Check-in เกินเวลาเริ่มงาน + ระยะอนุโลม ระบบจะนับว่า "มาสาย"</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setting-min-hours">ชั่วโมงทำงานมาตรฐานต่อวัน</label>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <input type="number" id="setting-min-hours" class="form-control" value="8" min="4" max="16">
+                  <span style="font-size:13px; color:var(--text-muted); white-space:nowrap;">ชั่วโมง</span>
+                </div>
+                <span class="form-helper">เกณฑ์ชั่วโมงการทำงานปกติต่อวัน</span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="setting-ot-start">เวลาเริ่มคิดทำงานล่วงเวลา (OT Start)</label>
+                <input type="time" id="setting-ot-start" class="form-control" value="00:30">
+                <span class="form-helper">เริ่มนับ OT ตั้งแต่เวลานี้เป็นต้นไป (เช่น 00:30 น.)</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="setting-ot-step">เกณฑ์การนับชั่วโมง OT</label>
+                <select id="setting-ot-step" class="form-control">
+                  <option value="30">ทุก 30 นาที (0.5 ชม., 1 ชม., 1.5 ชม. ...)</option>
+                  <option value="60">ทุก 60 นาที (1 ชม., 2 ชม. ...)</option>
+                </select>
+                <span class="form-helper">นับเฉพาะช่วงเวลาที่ครบเกณฑ์ (เช่น 00:30–01:00 = 30 นาที, 00:30–01:30 = 1 ชม.)</span>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:16px;">
+              <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer;">
+                <input type="checkbox" id="setting-strict-wifi" checked>
+                <span>บังคับตรวจสอบเครือข่าย Wi-Fi บริษัทเท่านั้น (Strict Wi-Fi Enforcement)</span>
+              </label>
+              <span class="form-helper" style="margin-left:22px;">ป้องกันการลงเวลานอกพื้นที่สำนักงาน</span>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; margin-top:24px;">
+              <button type="submit" class="btn btn-primary">บันทึกการตั้งค่าลงเซิร์ฟเวอร์</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 12: USER ACCOUNT & PERMISSIONS MANAGEMENT (#view-user-accounts)
+           ===================================================================== -->
+      <section id="view-user-accounts" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>จัดการบัญชีผู้ใช้และสิทธิ์ (User Accounts & Permissions)</h1>
+          </div>
+          <button class="btn btn-primary" onclick="window.WorktimeApp.openAddUserModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>สร้างบัญชีผู้ใช้ใหม่</span>
+          </button>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <h2 class="card-title" style="margin:0;">การตรวจจับเครือข่ายปัจจุบัน</h2>
+              <span class="badge badge-normal">LIVE CHECK</span>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="window.WorktimeApp.refreshLiveNetwork(true)">ตรวจจับสถานะเครือข่ายสด</button>
+          </div>
+          <div id="profile-network-info"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">รายการเครือข่าย Wi-Fi ที่ได้รับอนุญาต</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ชื่อผู้ใช้ (Username)</th>
+                  <th>รหัสพนักงาน / ชื่อ</th>
+                  <th>บทบาท / สิทธิ์</th>
+                  <th>สถานะ</th>
+                  <th>เข้าสู่ระบบล่าสุด</th>
+                  <th>การจัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="table-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 13: PROFILE (#view-profile)
+           ===================================================================== -->
+      <section id="view-profile" class="view-container">
+        <div class="page-header-row">
+          <div class="page-title-wrap">
+            <h1>โปรไฟล์ (Profile)</h1>
+          </div>
+        </div>
+
+        <div style="max-width: 640px;">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">ข้อมูลบัญชีผู้ใช้</h2>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+              <div id="profile-card-avatar" style="width:64px; height:64px; border-radius:50%; background:var(--brand-primary); color:var(--text-inverse); display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:700;">AD</div>
+              <div>
+                <h3 id="profile-card-name" style="font-size:17px; font-weight:700;">ผู้ดูแลระบบ</h3>
+                <div id="profile-card-meta" style="font-size:13px; color:var(--text-muted);">รหัส: ADMIN-01 • ฝ่ายบริหารระบบ</div>
+                <div style="margin-top:6px;"><span id="profile-card-badge" class="brand-badge portal-admin">ADMINISTRATOR</span></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="profile-email-input">อีเมลองค์กร</label>
+              <input type="email" id="profile-email-input" class="form-control" value="admin@worktime.corp" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="profile-phone-input">เบอร์โทรศัพท์ติดต่อ</label>
+              <input type="text" id="profile-phone-input" class="form-control" value="-">
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.WorktimeApp.checkForAppUpdate(true)">อัพเดทเวอร์ชั่นใหม่ล่าสุด (v1.5.7)</button>
+              <button type="button" class="btn btn-danger btn-sm" onclick="window.WorktimeApp.logout()">ออกจากระบบ (Logout)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           VIEW 14: FULL-SCREEN LOGIN (#view-login)
+           ===================================================================== -->
+      <section id="view-login" class="view-container">
+        <div class="login-shell-card" style="position:relative;">
+          <button type="button" id="btn-login-theme-toggle" class="theme-toggle-btn login-theme-toggle" aria-label="สลับโหมดการแสดงผล (Light / Dark)" title="สลับธีม สว่าง / มืด">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </button>
+          <div class="login-header-block">
+            <div class="login-brand-logo">
+              <img src="assets/chitholding-logo.svg" alt="Chit Holding" class="login-logo-img logo-light">
+              <img src="assets/chitholding-logo-white.svg" alt="Chit Holding" class="login-logo-img logo-dark">
+            </div>
+            <div class="login-gold-accent" aria-hidden="true"></div>
+          </div>
+
+          <div id="login-error-box" class="login-error-banner" role="alert"></div>
+
+          <form id="form-login" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="login-username" id="login-username-label">รหัสพนักงาน หรือ อีเมล</label>
+              <input type="text" id="login-username" class="form-control" placeholder="รหัสพนักงาน หรือ อีเมล" autocomplete="username" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="login-password">รหัสผ่าน</label>
+              <input type="password" id="login-password" class="form-control" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width:100%; height:42px; font-size:14px;">
+              เข้าสู่ระบบ
+            </button>
+          </form>
+
+          <div class="login-footer-bar">
+            <span id="login-wifi-status-text">กำลังตรวจจับ Wi-Fi...</span>
+            <a href="/download" style="color:var(--text-primary); font-weight:600;">ดาวน์โหลดแอปมือถือ &rarr;</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODALS
+       ========================================================================= -->
+
+  <!-- Modal 1: Wi-Fi Unauthorized Warning -->
+  <div id="modal-wifi-unauthorized" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-wifi-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-wifi-title" class="modal-title" style="color:var(--status-absent); display:flex; align-items:center; gap:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+          ไม่อนุญาตให้ลงเวลานอกเครือข่ายบริษัท
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-wifi-unauthorized" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; line-height:1.7; color:var(--text-secondary); margin-bottom:12px;">
+          ระบบตรวจสอบพบว่าอุปกรณ์ของคุณไม่ได้เชื่อมต่อกับ Wi-Fi ที่ได้รับอนุญาต โดยตรวจพบเครือข่ายปัจจุบัน: <strong id="modal-detected-ip">-</strong>
+        </p>
+        <div id="modal-wifi-reason" style="background:var(--bg-subtle); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:10px 12px; font-size:12.5px; color:var(--text-primary); margin-bottom:12px; line-height:1.6;">
+          กำลังรอผลการตรวจสอบจากเซิร์ฟเวอร์...
+        </div>
+        <div style="background:var(--status-absent-bg); border:1px solid var(--status-absent-border); border-radius:var(--radius-sm); padding:12px; font-size:12.5px; color:var(--status-absent-text); margin-bottom:14px;">
+          <strong>นโยบายความปลอดภัย:</strong> ต้องเชื่อมต่อ Wi-Fi หลักของบริษัท <code id="modal-required-ssid">chitholebrewing</code> จึงจะสามารถบันทึกเวลา Check-in และ Check-out ได้
+        </div>
+        <p style="font-size:12px; color:var(--text-muted);">
+          หากเชื่อมต่อ Wi-Fi เรียบร้อยแล้ว ให้กดปุ่ม <em>"ตรวจจับ Wi-Fi สดใหม่"</em> เพื่ออัปเดตสถานะเครือข่าย
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-wifi-unauthorized">ปิด</button>
+        <button class="btn btn-primary" onclick="window.WorktimeApp.resetNetworkConnection()">ตรวจจับ Wi-Fi สดใหม่</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Employee (with Login ID & Password) -->
+  <div id="modal-add-employee" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-add-emp-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-add-emp-title" class="modal-title">เพิ่มพนักงานใหม่</h3>
+        <button class="modal-close-btn" data-close-modal="modal-add-employee" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <form id="form-add-employee" novalidate>
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="add-emp-code">รหัสพนักงาน (ใช้เป็น Login ID)</label>
+            <input type="text" id="add-emp-code" class="form-control" placeholder="เช่น WT-001" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="add-emp-name-th">ชื่อ - สกุล (ภาษาไทย)</label>
+              <input type="text" id="add-emp-name-th" class="form-control" placeholder="ชื่อจริง นามสกุล" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="add-emp-name-en">ชื่อ - สกุล (English)</label>
+              <input type="text" id="add-emp-name-en" class="form-control" placeholder="Firstname Lastname" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="add-emp-position">ตำแหน่ง</label>
+              <input type="text" id="add-emp-position" class="form-control" placeholder="เช่น Software Engineer" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="add-emp-email">อีเมล <span style="color:var(--text-muted); font-weight:400;">(ไม่บังคับ)</span></label>
+              <input type="email" id="add-emp-email" class="form-control" placeholder="เช่น name@worktime.corp (เว้นว่างได้)">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-emp-phone">เบอร์โทรติดต่อ <span style="color:var(--text-muted); font-weight:400;">(ไม่บังคับ)</span></label>
+            <input type="tel" id="add-emp-phone" class="form-control" placeholder="เช่น 081-234-5678 (เว้นว่างได้)">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-emp-password">รหัสผ่านเข้าสู่ระบบพนักงาน</label>
+            <input type="password" id="add-emp-password" class="form-control" autocomplete="new-password" placeholder="เว้นว่างเมื่อเพิ่มใหม่เพื่อใช้รหัสพนักงาน / เว้นว่างเมื่อแก้ไขเพื่อคงรหัสเดิม">
+            <span class="form-helper">พนักงานสามารถใช้รหัสพนักงาน (ID) และรหัสผ่านนี้เพื่อเข้าสู่ระบบได้ทันที</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-add-employee">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลพนักงาน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add Wi-Fi Network -->
+  <div id="modal-add-wifi" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-add-wifi-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-add-wifi-title" class="modal-title">เพิ่มเครือข่าย Wi-Fi ที่อนุญาต</h3>
+        <button class="modal-close-btn" data-close-modal="modal-add-wifi" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="add-wifi-ssid">ชื่อ Wi-Fi (SSID)</label>
+          <input type="text" id="add-wifi-ssid" class="form-control" placeholder="เช่น CHITHOLE-BACKUP หรือ AIS-5G">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-wifi-public-ip">Public IP ของ Wi-Fi สำรอง / สาขา (ไม่บังคับ)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="add-wifi-public-ip" class="form-control" placeholder="เช่น 49.228.xx.xx (เว้นว่างได้หากใช้เน็ตเส้นเดียวกับร้าน)">
+            <button type="button" class="btn btn-secondary btn-sm" style="white-space:nowrap;" onclick="window.WorktimeApp.fillCurrentPublicIp()" title="ดึง IP ปัจจุบันของเครื่องที่เชื่อมต่ออยู่">ดึง IP ปัจจุบัน</button>
+          </div>
+          <span class="form-helper">สำหรับ Wi-Fi สำรองคนละสายเน็ตหรือคนละสาขา: ให้ต่อ Wi-Fi นั้นแล้วกด “ดึง IP ปัจจุบัน” ได้เลย</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="add-wifi-subnet">Subnet IP Range (CIDR — ไม่บังคับ)</label>
+            <input type="text" id="add-wifi-subnet" class="form-control" placeholder="เช่น 192.168.1.0/24">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="add-wifi-gateway">Gateway IP (ไม่บังคับ)</label>
+            <input type="text" id="add-wifi-gateway" class="form-control" placeholder="เช่น 192.168.1.1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="add-wifi-location">ตำแหน่งที่ตั้ง / หมายเหตุ</label>
+          <input type="text" id="add-wifi-location" class="form-control" placeholder="เช่น Wi-Fi สำรองร้าน หรือ สาขา 2">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close-modal="modal-add-wifi">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="window.WorktimeApp.saveNewWifi();">บันทึกเครือข่าย Wi-Fi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Add / Edit User Account -->
+  <div id="modal-add-user" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-add-user-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-add-user-title" class="modal-title">สร้างบัญชีผู้ใช้ใหม่</h3>
+        <button class="modal-close-btn" data-close-modal="modal-add-user" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <form id="form-add-user" novalidate>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="add-user-username">ชื่อผู้ใช้ (Username)</label>
+              <input type="text" id="add-user-username" class="form-control" placeholder="เช่น hr_admin" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="add-user-empcode">รหัสพนักงาน (Emp Code)</label>
+              <input type="text" id="add-user-empcode" class="form-control" placeholder="เช่น ADMIN-02 หรือ WT-001">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-user-nameth">ชื่อแสดงผล (Display Name)</label>
+            <input type="text" id="add-user-nameth" class="form-control" placeholder="เช่น ผู้จัดการฝ่ายบุคคล">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="add-user-role">บทบาท / สิทธิ์</label>
+              <select id="add-user-role" class="form-control">
+                <option value="admin">Admin (ผู้ดูแลระบบ)</option>
+                <option value="employee">Employee (พนักงาน)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="add-user-status">สถานะบัญชี</label>
+              <select id="add-user-status" class="form-control">
+                <option value="active">Active (ใช้งานปกติ)</option>
+                <option value="suspended">Suspended (ระงับการใช้งาน)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="add-user-password">รหัสผ่าน</label>
+            <input type="password" id="add-user-password" class="form-control" autocomplete="new-password" placeholder="กรอกรหัสผ่าน (เว้นว่างเมื่อแก้ไขเพื่อใช้รหัสเดิม)">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="modal-add-user">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกบัญชีผู้ใช้</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Spotlight Command Palette (Ctrl+K) -->
+  <div id="modal-command-palette" class="cmd-palette-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmd-palette-search-input">
+    <div class="cmd-palette-box">
+      <div class="cmd-palette-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted);"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmd-palette-search-input" class="cmd-palette-input" placeholder="พิมพ์คำสั่ง ค้นหาเมนู หรือการทำงาน..." autocomplete="off">
+        <span class="kbd-shortcut">ESC</span>
+      </div>
+      <div id="cmd-palette-results" class="cmd-palette-list" role="listbox"></div>
+      <div class="cmd-palette-footer">
+        <span>นำทางด้วย <span class="kbd-shortcut">↑</span> <span class="kbd-shortcut">↓</span> และกด <span class="kbd-shortcut">Enter</span></span>
+        <span>CHIT HOLDING</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: In-App Update Prompt (iOS PWA / Web) -->
+  <div id="modal-app-update" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-update-title">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="modal-update-title" class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--chit-gold-dark);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>อัพเดทเวอร์ชั่นใหม่ล่าสุด</span>
+        </h3>
+        <button id="btn-update-close-x" class="modal-close-btn" data-close-modal="modal-app-update" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="update-version-badge" class="badge badge-normal">v1.5.6</span>
+            <span style="font-size:12.5px; color:var(--text-muted);">พร้อมติดตั้งในแอป</span>
+          </div>
+          <span style="font-size:11.5px; color:var(--text-muted);">กดอัพเดทเมื่อพร้อม</span>
+        </div>
+        <div style="font-size:12.5px; font-weight:600; color:var(--text-primary); margin-bottom:8px;">มีอะไรใหม่ในเวอร์ชันนี้</div>
+        <div id="update-changelog-text" style="font-size:13px; color:var(--text-secondary); line-height:1.65; background:var(--bg-canvas); padding:12px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle); max-height:240px; overflow-y:auto;">
+          ปรับปรุงประสิทธิภาพและความเสถียรของระบบ
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-update-later" class="btn btn-secondary" data-close-modal="modal-app-update">ไว้ทีหลัง</button>
+        <button type="button" id="btn-update-now" class="btn btn-primary" onclick="window.WorktimeApp.applyAppUpdate()">อัพเดทเวอร์ชั่นใหม่ล่าสุด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Confirm Check-out Prompt -->
+  <div id="modal-confirm-checkout" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-confirm-checkout-title">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="modal-confirm-checkout-title" class="modal-title" style="display:flex; align-items:center; gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--status-late);"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span>ยืนยันการลงเวลาออกงาน</span>
+        </h3>
+        <button class="modal-close-btn" data-close-modal="modal-confirm-checkout" aria-label="ปิดหน้าต่าง">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px; font-weight:600; color:var(--text-primary); margin-bottom:10px;">
+          คุณแน่ใจหรือไม่ที่จะลงเวลาออกงาน?
+        </p>
+        <div id="confirm-checkout-detail" style="font-size:13px; color:var(--text-secondary); line-height:1.65; background:var(--bg-canvas); padding:12px 14px; border-radius:var(--radius-sm); border:1px solid var(--border-subtle);">
+          กำลังโหลดข้อมูลรอบการทำงาน...
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="modal-confirm-checkout">ยกเลิก</button>
+        <button type="button" id="btn-confirm-checkout-submit" class="btn btn-primary" onclick="window.WorktimeApp.confirmCheckoutPunch()">ยืนยันลงเวลาออกงาน</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Styled Confirmation Dialog (replaces ugly native browser confirm()) -->
+  <div id="modal-app-confirm" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-app-confirm-title">
+    <div class="modal-box" style="max-width:420px; border-radius:16px; overflow:hidden;">
+      <div class="modal-body" style="padding:24px 24px 18px; text-align:center;">
+        <div id="app-confirm-icon-wrap" style="width:52px; height:52px; margin:0 auto 14px; border-radius:50%; background:var(--status-absent-bg); border:1px solid var(--status-absent-border); color:var(--status-absent); display:flex; align-items:center; justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        </div>
+        <h3 id="modal-app-confirm-title" style="font-size:17px; font-weight:700; color:var(--text-primary); margin:0 0 8px;">ยืนยันการลบข้อมูล</h3>
+        <p id="app-confirm-message" style="font-size:13.5px; color:var(--text-secondary); line-height:1.6; margin:0 0 12px;">คุณแน่ใจหรือไม่ที่จะดำเนินการนี้?</p>
+        <div id="app-confirm-detail" style="display:none; font-size:12.5px; color:var(--text-primary); background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:10px; padding:10px 12px; margin-bottom:10px; font-weight:600;"></div>
+        <p id="app-confirm-subnote" style="font-size:12px; color:var(--status-absent); margin:0; opacity:0.9;">การดำเนินการนี้ไม่สามารถย้อนกลับได้</p>
+      </div>
+      <div class="modal-footer" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:14px 20px 20px; border-top:1px solid var(--border-subtle);">
+        <button type="button" id="btn-app-confirm-cancel" class="btn btn-secondary" style="width:100%; justify-content:center; height:40px; font-weight:600;">ยกเลิก</button>
+        <button type="button" id="btn-app-confirm-ok" class="btn btn-danger" style="width:100%; justify-content:center; height:40px; font-weight:600;">ยืนยันการลบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Modern Date Range Picker Popover -->
+  <div id="drp-popover-backdrop" class="drp-popover-backdrop" role="dialog" aria-modal="true" aria-label="เลือกช่วงวันที่">
+    <div id="drp-popover-mount" style="width:100%; max-width:820px;"></div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Core JavaScript Application -->
+  <script id="core-app-script" src="js/app.js?v=62" onerror="if(!this.dataset.retried){var s=document.createElement('script');s.id='core-app-script-retry';s.dataset.retried='1';s.src=this.src.split('&')[0]+'&_r='+Date.now();document.body.appendChild(s);}"></script>
+  <script>
+    // Watchdog: if iOS WebKit ever stalls loading app.js after an in-app update reload,
+    // recover automatically instead of staying stuck on a blank auth-hydrating screen.
+    setTimeout(function () {
+      var root = document.documentElement;
+      if (root.classList.contains('auth-hydrating') && !window.WorktimeApp) {
+        var orig = document.getElementById('core-app-script');
+        var retrySrc = (orig ? orig.getAttribute('src') : 'js/app.js').split('&')[0] + '&_wd=' + Date.now();
+        var s = document.createElement('script');
+        s.src = retrySrc;
+        document.body.appendChild(s);
+      }
+    }, 3500);
+  </script>
+</body>
+</html>

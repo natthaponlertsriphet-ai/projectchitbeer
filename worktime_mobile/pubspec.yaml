@@ -1,0 +1,46 @@
+name: worktime_mobile
+description: "WORKTIME — Employee Attendance & Wi-Fi Verification Mobile Application"
+publish_to: "none"
+version: 1.5.6+36
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # State Management
+  flutter_riverpod: ^2.5.1
+
+  # Navigation
+  go_router: ^14.0.0
+
+  # Networking & HTTP
+  dio: ^5.4.3+1
+  connectivity_plus: ^6.0.3
+  network_info_plus: ^5.0.3
+
+  # UI & Formatting
+  intl: ^0.19.0
+  google_fonts: ^6.2.1
+  flutter_svg: ^2.0.10+1
+
+  # Local Storage & Permissions
+  shared_preferences: ^2.2.3
+  permission_handler: ^11.3.1
+  path_provider: ^2.1.4
+  open_filex: ^4.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/chitholding-logo.svg
+    - assets/chitholding-logo-white.svg
+    - assets/chitholding-icon.png
+    - assets/chithole-splash-logo.webp

@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+database/.auth_secret
+*.jks
+*.keystore
+key.properties
+
+# Runtime Database Files (contain user hashes, internal IPs, Wi-Fi BSSIDs)
+database/*.json
+!database/mongodb_schema.json
+
+# Generated Mobile Artifacts (large binaries / LAN IP configs)
+downloads/*.apk
+downloads/*.zip
+downloads/*.mobileconfig
+worktime_mobile/build/
+worktime_mobile/.dart_tool/
+
+# Local Agent Skills & Temporary Artifacts
+.agents/
+.taste-skill/
+shots/
+*.log
+*.tmp
+.widget_preview/
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.iml
+
+# OS generated files
+.DS_Store
+Thumbs.db

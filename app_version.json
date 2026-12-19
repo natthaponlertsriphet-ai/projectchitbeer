@@ -1,0 +1,12 @@
+{
+  "version": "1.5.7",
+  "buildNumber": 37,
+  "androidVersion": "1.5.6",
+  "androidBuildNumber": 36,
+  "changelog": "ปรับ UX/UI หน้าต่างยืนยันการลบข้อมูล (พนักงาน, Wi-Fi, บัญชีผู้ใช้) เป็น Pop-up ดีไซน์สวยเข้ากับธีมแอป แทนหน้าต่างเบราว์เซอร์เดิม",
+  "androidApkUrl": "/downloads/CHITHOLE-v1.0.0.apk",
+  "forceUpdate": false,
+  "highlights": [
+    "ปรับ UX/UI หน้าต่างยืนยันการลบข้อมูล (พนักงาน, Wi-Fi, บัญชีผู้ใช้) เป็น Pop-up ดีไซน์สวยเข้ากับธีมแอป แทนหน้าต่างเบราว์เซอร์เดิม"
+  ]
+}

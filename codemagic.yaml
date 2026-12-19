@@ -1,0 +1,29 @@
+workflows:
+  ios-release:
+    name: WORKTIME iOS IPA Build
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: |
+          cd worktime_mobile
+          flutter pub get
+      - name: Install CocoaPods dependencies
+        script: |
+          cd worktime_mobile/ios
+          if [ -f Podfile ]; then
+            pod install
+          else
+            echo "No Podfile found (Swift Package Manager project); skipping pod install."
+          fi
+      - name: Build iOS IPA
+        script: |
+          cd worktime_mobile
+          flutter build ipa --release --no-codesign
+    artifacts:
+      - worktime_mobile/build/ios/ipa/*.ipa
+      - worktime_mobile/build/ios/iphoneos/Runner.app

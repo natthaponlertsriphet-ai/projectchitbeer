@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>CHITHOLE — ติดตั้งแอปมือถือ (Android &amp; iOS)</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/chitholding-icon.png">
+  <link rel="icon" type="image/png" href="assets/chitholding-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CHITHOLE">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('worktime_theme') || localStorage.getItem('worktime-theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    html, body {
+      touch-action: pan-y;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      -webkit-overflow-scrolling: touch;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    :root {
+      --bg-canvas: #F8F9FA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F4F8;
+      --bg-hover: #E9EEF4;
+      --text-primary: #1E232A;
+      --text-secondary: #4A5568;
+      --text-muted: #64748B;
+      --border-subtle: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --brand-primary: #1E232A;
+      --brand-hover: #0F172A;
+      --brand-fg: #FFFFFF;
+      --brand-gold: #FBBF24;
+      --brand-gold-hover: #CA8A04;
+      --brand-gold-soft: #FEF9C3;
+      --brand-gold-border: #FDE047;
+      --brand-gold-text: #854D0E;
+      --status-ok: #10B981;
+      --status-ok-bg: #ECFDF5;
+      --status-ok-border: rgba(16, 185, 129, 0.28);
+      --status-ok-text: #065F46;
+      --status-warn: #F59E0B;
+      --status-warn-bg: #FFFBEB;
+      --status-warn-border: rgba(245, 158, 11, 0.28);
+      --status-warn-text: #92400E;
+      --status-err: #EF4444;
+      --status-err-bg: #FEF2F2;
+      --status-err-border: rgba(239, 68, 68, 0.26);
+      --status-err-text: #991B1B;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: 'Prompt', 'Inter', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #111827;
+      --bg-subtle: #182234;
+      --bg-hover: #1F2B40;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-subtle: #1E293B;
+      --border-strong: #334155;
+      --brand-primary: #FBBF24;
+      --brand-hover: #CA8A04;
+      --brand-fg: #0B0F17;
+      --brand-gold: #FBBF24;
+      --brand-gold-hover: #CA8A04;
+      --brand-gold-soft: rgba(251, 191, 36, 0.14);
+      --brand-gold-border: rgba(253, 224, 71, 0.34);
+      --brand-gold-text: #FDE68A;
+      --status-ok: #34D399;
+      --status-ok-bg: rgba(16, 185, 129, 0.12);
+      --status-ok-border: rgba(52, 211, 153, 0.28);
+      --status-ok-text: #6EE7B7;
+      --status-warn: #FBBF24;
+      --status-warn-bg: rgba(245, 158, 11, 0.12);
+      --status-warn-border: rgba(251, 191, 36, 0.28);
+      --status-warn-text: #FDE68A;
+      --status-err: #F87171;
+      --status-err-bg: rgba(239, 68, 68, 0.12);
+      --status-err-border: rgba(248, 113, 113, 0.28);
+      --status-err-text: #FCA5A5;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation Bar (Chit Holding crisp white 68px header) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 8px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      height: 72px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo-img {
+      height: 38px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .hero-logo-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-logo-img {
+      height: 46px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-logo-light { display: block; }
+    .brand-logo-dark { display: none; }
+    [data-theme="dark"] .brand-logo-light { display: none; }
+    [data-theme="dark"] .brand-logo-dark { display: block; }
+
+    .hero-gold-rule {
+      width: 48px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, var(--brand-gold), transparent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    /* Main Container */
+    .main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 40px 20px 56px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      max-width: 640px;
+      margin: 0 auto 28px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--brand-gold-soft);
+      border: 1px solid var(--brand-gold-border);
+      color: var(--brand-gold-text);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    /* Live Wi-Fi Status Bar */
+    .wifi-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 28px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .wifi-banner.is-authorized {
+      background: var(--status-ok-bg);
+      border-color: var(--status-ok-border);
+    }
+
+    .wifi-banner.is-unauthorized {
+      background: var(--status-err-bg);
+      border-color: var(--status-err-border);
+    }
+
+    .wifi-banner.is-checking {
+      background: var(--status-warn-bg);
+      border-color: var(--status-warn-border);
+    }
+
+    .wifi-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .wifi-dot-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .wifi-banner.is-authorized .wifi-dot-wrap {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--status-ok-text);
+    }
+
+    .wifi-banner.is-unauthorized .wifi-dot-wrap {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--status-err-text);
+    }
+
+    .wifi-banner.is-checking .wifi-dot-wrap {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--status-warn-text);
+    }
+
+    .wifi-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .wifi-banner.is-authorized .wifi-title { color: var(--status-ok-text); }
+    .wifi-banner.is-unauthorized .wifi-title { color: var(--status-err-text); }
+    .wifi-banner.is-checking .wifi-title { color: var(--status-warn-text); }
+
+    .wifi-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+
+    .wifi-banner.is-authorized .wifi-meta { color: var(--status-ok-text); opacity: 0.85; }
+    .wifi-banner.is-unauthorized .wifi-meta { color: var(--status-err-text); opacity: 0.85; }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: currentColor;
+    }
+
+    .wifi-banner.is-authorized .pulse-dot {
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.22);
+    }
+
+    /* Platform Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .platform-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: var(--shadow-md);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .platform-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-identity {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .platform-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      color: var(--text-primary);
+    }
+
+    .platform-icon.android {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: #10B981;
+    }
+
+    .platform-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .card-meta {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .pill-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .pill-tag.recommended {
+      background: var(--status-ok-bg);
+      color: var(--status-ok-text);
+      border-color: var(--status-ok-border);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }
+
+    .card-desc code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Step List */
+    .steps-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .steps-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .steps-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Actions */
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      color: var(--brand-fg);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-subtle);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn-subtle {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 9px 14px;
+    }
+
+    .btn-subtle:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Footer */
+    .footer-bar {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 768px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+      .main {
+        padding: 28px 16px 44px;
+      }
+      .wifi-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="/" class="brand" aria-label="CHITHOLE Home">
+          <img src="assets/chitholding-logo.svg" alt="Chit Holding" class="brand-logo-img brand-logo-light">
+          <img src="assets/chitholding-logo-white.svg" alt="Chit Holding" class="brand-logo-img brand-logo-dark">
+        </a>
+
+        <div class="topbar-actions">
+          <a href="/" class="btn-ghost">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            กลับหน้าเว็บหลัก
+          </a>
+          <button type="button" id="themeToggleBtn" class="btn-ghost btn-icon" title="สลับโหมดสี Light / Dark" aria-label="สลับโหมดสี Light / Dark">
+            <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+      <section class="hero">
+        <div class="hero-logo-wrap">
+          <img src="assets/chitholding-logo.svg" alt="Chit Holding" class="hero-logo-img brand-logo-light">
+          <img src="assets/chitholding-logo-white.svg" alt="Chit Holding" class="hero-logo-img brand-logo-dark">
+          <span class="hero-gold-rule" aria-hidden="true"></span>
+        </div>
+        <h1>ติดตั้งแอป CHITHOLE บนมือถือ</h1>
+      </section>
+
+      <!-- Android & iOS Install Cards -->
+      <section class="cards-grid">
+        <!-- Android Native APK -->
+        <article class="platform-card">
+          <div class="card-head">
+            <div class="card-identity">
+              <div class="platform-icon">
+                <img src="assets/chithole-icon.png" alt="CHITHOLE Android">
+              </div>
+              <div>
+                <h2 class="card-title">Android App (.apk)</h2>
+                <div class="card-meta">com.chithole.mobile • v1.5.6</div>
+              </div>
+            </div>
+            <span class="pill-tag recommended">Native APK</span>
+          </div>
+
+          <p class="card-desc">
+            แอป Native Flutter สำหรับมือถือ Android ตรวจสอบชื่อ Wi-Fi จริง (<code>chitholebrewing</code>) และบันทึกเวลาเข้า–ออกงานตรงเข้าเซิร์ฟเวอร์อัตโนมัติ
+          </p>
+
+          <div class="steps-box">
+            <div class="steps-label">ขั้นตอนการติดตั้ง (Android)</div>
+            <ol class="steps-list">
+              <li>
+                <span class="step-num">1</span>
+                <span>แตะปุ่มดาวน์โหลดไฟล์ติดตั้ง <strong>Android (.apk)</strong> ด้านล่างลงบนเครื่อง</span>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <span>เปิดไฟล์ที่ดาวน์โหลด และอนุญาต <strong>"ติดตั้งแอปที่ไม่รู้จัก"</strong> (Install unknown apps)</span>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <span>เปิดแอป CHITHOLE แล้วอนุญาตสิทธิ์ตำแหน่ง (Location) เพื่ออ่านชื่อ Wi-Fi บริษัท</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card-actions">
+            <a href="/downloads/CHITHOLE-v1.0.0.apk" download class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              ดาวน์โหลด Android (.apk)
+            </a>
+          </div>
+        </article>
+
+        <!-- iOS iPhone & iPad -->
+        <article class="platform-card">
+          <div class="card-head">
+            <div class="card-identity">
+              <div class="platform-icon">
+                <img src="assets/chithole-icon.png" alt="CHITHOLE iOS">
+              </div>
+              <div>
+                <h2 class="card-title">iPhone &amp; iPad (iOS)</h2>
+                <div class="card-meta">com.chithole.mobile • iOS / iPadOS</div>
+              </div>
+            </div>
+            <span class="pill-tag recommended">PWA</span>
+          </div>
+
+          <p class="card-desc">
+            ติดตั้งไอคอนบนหน้าจอโฮมได้ทันทีผ่านโปรไฟล์ <code>.mobileconfig</code> หรือเพิ่มผ่าน <strong>Safari</strong> รวมถึงดาวน์โหลดโปรเจกต์ Xcode สำหรับคอมไพล์ <code>.ipa</code> บนเครื่อง Mac
+          </p>
+
+          <div class="steps-box">
+            <div class="steps-label">วิธีเพิ่มผ่าน Safari (Add to Home Screen)</div>
+            <ol class="steps-list">
+              <li>
+                <span class="step-num">1</span>
+                <span>เปิดหน้าหลัก CHITHOLE ด้วยเบราว์เซอร์ <strong>Safari</strong> บน iPhone หรือ iPad</span>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <span>แตะปุ่ม <strong>แชร์ (Share)</strong> บริเวณแถบเมนูด้านล่างของ Safari</span>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <span>เลือก <strong>"เพิ่มไปยังหน้าจอโฮม"</strong> (Add to Home Screen) เพื่อใช้งานเต็มจอเหมือนแอปจริง</span>
+              </li>
+            </ol>
+          </div>
+
+          <div class="card-actions">
+            <a href="/downloads/CHITHOLE-iOS-App.mobileconfig" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <path d="M12 8v6"></path>
+                <polyline points="9 11 12 14 15 11"></polyline>
+              </svg>
+              ติดตั้งโปรไฟล์หน้าจอโฮม (.mobileconfig)
+            </a>
+            <a href="/" class="btn btn-outline">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+              เปิดใน Safari (Add to Home Screen)
+            </a>
+            <a href="/downloads/WORKTIME-iOS-Xcode.zip" download class="btn btn-subtle">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+              ดาวน์โหลดโปรเจกต์ Xcode Mac Build (.zip)
+            </a>
+          </div>
+        </article>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer-bar">
+        <span><strong>CHITHOLE</strong> • ต้องเชื่อมต่อ Wi-Fi บริษัท (<strong>chitholebrewing</strong>) ขณะลงเวลาเข้า–ออกงาน</span>
+        <a href="/" class="back-link">← กลับไปหน้าเว็บหลัก CHITHOLE</a>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      var toggleBtn = document.getElementById('themeToggleBtn');
+      var iconSun = document.getElementById('iconSun');
+      var iconMoon = document.getElementById('iconMoon');
+
+      function syncThemeIcons() {
+        var isDark = root.getAttribute('data-theme') === 'dark';
+        iconSun.style.display = isDark ? 'block' : 'none';
+        iconMoon.style.display = isDark ? 'none' : 'block';
+      }
+
+      syncThemeIcons();
+
+      toggleBtn.addEventListener('click', function () {
+        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('worktime_theme', next);
+          localStorage.setItem('worktime-theme', next);
+        } catch (e) {}
+        syncThemeIcons();
+      });
+    })();
+  </script>
+</body>
+</html>

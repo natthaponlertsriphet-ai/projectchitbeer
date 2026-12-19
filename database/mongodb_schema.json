@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WORKTIME MongoDB NoSQL Database Schema",
+  "description": "BSON document schemas and collection structure for MongoDB NoSQL Database",
+  "collections": {
+    "departments": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["dept_code", "name_th", "name_en", "status"],
+          "properties": {
+            "dept_code": { "bsonType": "string" },
+            "name_th": { "bsonType": "string" },
+            "name_en": { "bsonType": "string" },
+            "description": { "bsonType": ["string", "null"] },
+            "status": { "enum": ["active", "inactive"] }
+          }
+        }
+      },
+      "indexes": [
+        { "key": { "dept_code": 1 }, "unique": true }
+      ]
+    },
+    "employees": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["emp_code", "first_name_th", "last_name_th", "department_id", "position", "email", "status"],
+          "properties": {
+            "emp_code": { "bsonType": "string" },
+            "first_name_th": { "bsonType": "string" },
+            "last_name_th": { "bsonType": "string" },
+            "department_id": { "bsonType": "objectId" },
+            "position": { "bsonType": "string" },
+            "email": { "bsonType": "string" },
+            "status": { "enum": ["active", "inactive", "resigned"] }
+          }
+        }
+      },
+      "indexes": [
+        { "key": { "emp_code": 1 }, "unique": true },
+        { "key": { "email": 1 }, "unique": true },
+        { "key": { "department_id": 1 } }
+      ]
+    },
+    "wifi_networks": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["ssid", "ip_subnet", "location", "is_active"],
+          "properties": {
+            "ssid": { "bsonType": "string" },
+            "bssid_mac": { "bsonType": ["string", "null"] },
+            "ip_subnet": { "bsonType": "string" },
+            "gateway_ip": { "bsonType": ["string", "null"] },
+            "locked_ip": { "bsonType": ["string", "null"] },
+            "location": { "bsonType": "string" },
+            "is_active": { "bsonType": "bool" },
+            "is_primary": { "bsonType": "bool" }
+          }
+        }
+      },
+      "seed_primary": {
+        "ssid": "chitholebrewing",
+        "bssid_mac": "2a:87:ba:29:81:82",
+        "ip_subnet": "192.168.69.0/24",
+        "gateway_ip": "192.168.69.1",
+        "locked_ip": "192.168.69.118",
+        "location": "Chit Hole Brewing - สำนักงานใหญ่ (จุดลงเวลาหลัก)",
+        "is_active": true,
+        "is_primary": true
+      }
+    },
+    "attendance": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["employee_id", "date", "status", "verified_ip"],
+          "properties": {
+            "employee_id": { "bsonType": "objectId" },
+            "date": { "bsonType": "string" },
+            "check_in_time": { "bsonType": ["string", "null"] },
+            "check_out_time": { "bsonType": ["string", "null"] },
+            "late_minutes": { "bsonType": "int" },
+            "work_hours": { "bsonType": "double" },
+            "status": { "enum": ["normal", "late", "absent", "leave"] },
+            "verified_ip": { "bsonType": "string" },
+            "verified_wifi_id": { "bsonType": ["objectId", "null"] }
+          }
+        }
+      },
+      "indexes": [
+        { "key": { "employee_id": 1, "date": 1 }, "unique": true },
+        { "key": { "date": -1 } }
+      ]
+    }
+  }
+}

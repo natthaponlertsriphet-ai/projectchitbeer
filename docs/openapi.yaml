@@ -1,0 +1,250 @@
+openapi: 3.1.0
+info:
+  title: WORKTIME Attendance & Wi-Fi Verification API
+  version: 2.0.0
+  description: >
+    Production-grade RESTful API for employee attendance tracking with
+    multi-tier corporate Wi-Fi network allowlist verification and RFC 7807 problem details.
+  contact:
+    name: WORKTIME Engineering Team
+    email: engineering@worktime.corp
+servers:
+  - url: http://localhost:3000/api
+    description: Local Development Server
+  - url: https://api.worktime.corp/v1
+    description: Production Gateway
+
+paths:
+  /attendance.php?action=check_network:
+    get:
+      summary: Verify Corporate Network Connection
+      description: Validates client IP against authorized corporate CIDR subnets.
+      operationId: checkNetwork
+      responses:
+        '200':
+          description: Network verification result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NetworkCheckResponse'
+
+  /attendance.php?action=get_today_status:
+    get:
+      summary: Get Today Attendance Status
+      description: Retrieves check-in and check-out status of current employee for today.
+      operationId: getTodayStatus
+      parameters:
+        - name: employee_id
+          in: query
+          required: false
+          schema:
+            type: integer
+            example: 1
+      responses:
+        '200':
+          description: Today attendance status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TodayStatusResponse'
+
+  /attendance.php?action=check_in:
+    post:
+      summary: Clock-in (Check-in)
+      description: Records employee check-in timestamp with server time and network verification.
+      operationId: checkIn
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Unique UUID token to prevent duplicate submissions over unreliable connections.
+          schema:
+            type: string
+            format: uuid
+            example: "9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: integer
+                  example: 1
+                remarks:
+                  type: string
+                  example: "Check-in from 3rd floor office"
+      responses:
+        '200':
+          description: Check-in recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckInOutResponse'
+        '400':
+          description: Duplicate check-in or invalid state
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+        '403':
+          description: Network unauthorized (Not on company Wi-Fi)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /attendance.php?action=check_out:
+    post:
+      summary: Clock-out (Check-out)
+      description: Records employee check-out timestamp and calculates total working hours.
+      operationId: checkOut
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                employee_id:
+                  type: integer
+                  example: 1
+      responses:
+        '200':
+          description: Check-out recorded successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckInOutResponse'
+        '400':
+          description: Must check-in before check-out or already checked out
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+components:
+  schemas:
+    ProblemDetails:
+      type: object
+      required:
+        - type
+        - title
+        - status
+        - code
+      properties:
+        type:
+          type: string
+          format: uri
+          example: "https://worktime.internal/errors/network-unauthorized"
+        title:
+          type: string
+          example: "Network Unauthorized"
+        status:
+          type: integer
+          example: 403
+        detail:
+          type: string
+          example: "Device is not connected to an authorized corporate Wi-Fi subnet."
+        code:
+          type: string
+          example: "NETWORK_UNAUTHORIZED"
+        instance:
+          type: string
+          example: "/api/attendance.php?action=check_in"
+        request_id:
+          type: string
+          example: "req_64f1c9a0"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2026-11-27T08:52:00Z"
+
+    NetworkCheckResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            server_time:
+              type: string
+              example: "2026-11-27 08:55:00"
+            client_ip:
+              type: string
+              example: "192.168.1.105"
+            is_authorized:
+              type: boolean
+              example: true
+            network:
+              type: object
+              nullable: true
+              properties:
+                ssid:
+                  type: string
+                  example: "WORKTIME-CORP-5G"
+                subnet:
+                  type: string
+                  example: "192.168.1.0/24"
+                location:
+                  type: string
+                  example: "Headquarters Floor 3"
+
+    TodayStatusResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            date:
+              type: string
+              example: "2026-11-27"
+            server_time:
+              type: string
+              example: "08:55:00"
+            has_checked_in:
+              type: boolean
+              example: true
+            has_checked_out:
+              type: boolean
+              example: false
+            attendance:
+              type: object
+              nullable: true
+
+    CheckInOutResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            action:
+              type: string
+              enum: [check_in, check_out]
+              example: "check_in"
+            status:
+              type: string
+              enum: [normal, late]
+              example: "normal"
+            timestamp:
+              type: string
+              example: "08:55:12"
+            message:
+              type: string
+              example: "บันทึกเวลาเข้างานเรียบร้อยแล้ว"

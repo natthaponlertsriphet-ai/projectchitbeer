@@ -1,0 +1,39 @@
+  {
+    "name": "worktime",
+    "version": "2.0.0",
+    "description": "WORKTIME — Employee Attendance & Wi-Fi Security Verification System",
+    "private": true,
+    "type": "module",
+    "scripts": {
+      "start": "node server.mjs",
+      "dev": "node server.mjs",
+      "lint": "node scripts/lint.mjs",
+      "bump": "node scripts/bump-version.mjs",
+      "inspect": "node scripts/inspect.mjs",
+      "test": "node scripts/lint.mjs",
+      "mobile": "cd worktime_mobile && flutter run",
+      "prisma": "node node_modules/prisma/build/index.js",
+      "prisma:generate": "node node_modules/prisma/build/index.js generate",
+      "prisma:migrate": "node node_modules/prisma/build/index.js migrate dev",
+      "prisma:studio": "node node_modules/prisma/build/index.js studio",
+      "prisma:seed": "node prisma/seed.mjs"
+    },
+    "keywords": [
+      "attendance",
+      "employee-management",
+      "wifi-verification",
+      "nordic-functionalist",
+      "clean-architecture",
+      "flutter",
+      "pwa"
+    ],
+    "author": "WORKTIME Engineering Team",
+    "license": "MIT",
+    "devDependencies": {
+      "prettier": "^3.3.3",
+      "prisma": "^5.22.0"
+    },
+    "dependencies": {
+      "@prisma/client": "^5.22.0"
+    }
+  }
